@@ -1,0 +1,14 @@
+services:
+  so101:
+    image: so101-desktop
+    pull_policy: never
+    build:
+      context: docker
+      dockerfile: Dockerfile.vnc
+      args:
+        INSTALL_LEROBOT: "0"
+    ports:
+      - "127.0.0.1:${SO101_PORT:-6080}:6080"
+    shm_size: 1gb
+    volumes:
+      - .:/project:ro
