@@ -1,0 +1,475 @@
+<!-- Сгенерировано design/generate.py. -->
+<robot name="so101_a4">
+  <link name="world" />
+  <link name="base">
+    <inertial>
+      <origin xyz="-0.00369666249625 0 0.0331750908403" rpy="0 0 0" />
+      <mass value="0.145160344106" />
+      <inertia ixx="0.000116459538158" ixy="0" ixz="1.07992033543e-05" iyy="0.000119961483931" iyz="0" izz="6.96405680764e-05" />
+    </inertial>
+    <visual name="mount_plate">
+      <origin xyz="0 0 0.002" rpy="0 0 0" />
+      <geometry>
+        <box size="0.076 0.09 0.008" />
+      </geometry>
+      <material name="mount_plate_color">
+        <color rgba="0.15 0.21 0.29 1" />
+      </material>
+    </visual>
+    <collision name="mount_plate">
+      <origin xyz="0 0 0.002" rpy="0 0 0" />
+      <geometry>
+        <box size="0.076 0.09 0.008" />
+      </geometry>
+    </collision>
+    <visual name="pedestal">
+      <origin xyz="0 0 0.02" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.024" length="0.028" />
+      </geometry>
+      <material name="pedestal_color">
+        <color rgba="0.14 0.4 0.71 1" />
+      </material>
+    </visual>
+    <collision name="pedestal">
+      <origin xyz="0 0 0.02" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.024" length="0.028" />
+      </geometry>
+    </collision>
+    <visual name="shoulder_servo">
+      <origin xyz="-0.007 0 0.0533" rpy="0 0 0" />
+      <geometry>
+        <box size="0.045 0.026 0.039" />
+      </geometry>
+      <material name="shoulder_servo_color">
+        <color rgba="0.15 0.21 0.29 1" />
+      </material>
+    </visual>
+    <collision name="shoulder_servo">
+      <origin xyz="-0.007 0 0.0533" rpy="0 0 0" />
+      <geometry>
+        <box size="0.045 0.026 0.039" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="upper_arm">
+    <inertial>
+      <origin xyz="0.143806821246 0 -0.00379543743764" rpy="0 0 0" />
+      <mass value="0.106456044649" />
+      <inertia ixx="1.17085548759e-05" ixy="0" ixz="1.02509964235e-05" iyy="0.000309696604596" iyz="0" izz="0.000309311647332" />
+    </inertial>
+    <visual name="shoulder_hub">
+      <origin xyz="0 0 -0.00225" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.014" length="0.0085" />
+      </geometry>
+      <material name="shoulder_hub_color">
+        <color rgba="0.59 0.69 0.76 1" />
+      </material>
+    </visual>
+    <collision name="shoulder_hub">
+      <origin xyz="0 0 -0.00225" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.014" length="0.0085" />
+      </geometry>
+    </collision>
+    <visual name="upper_beam">
+      <origin xyz="0.0925 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.169 0.024 0.012" />
+      </geometry>
+      <material name="upper_beam_color">
+        <color rgba="0.14 0.4 0.71 1" />
+      </material>
+    </visual>
+    <collision name="upper_beam">
+      <origin xyz="0.0925 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.169 0.024 0.012" />
+      </geometry>
+    </collision>
+    <visual name="elbow_servo">
+      <origin xyz="0.173 0 -0.006" rpy="0 0 0" />
+      <geometry>
+        <box size="0.045 0.026 0.028" />
+      </geometry>
+      <material name="elbow_servo_color">
+        <color rgba="0.15 0.21 0.29 1" />
+      </material>
+    </visual>
+    <collision name="elbow_servo">
+      <origin xyz="0.173 0 -0.006" rpy="0 0 0" />
+      <geometry>
+        <box size="0.045 0.026 0.028" />
+      </geometry>
+    </collision>
+    <visual name="elbow_bearing">
+      <origin xyz="0.185 0 0.008" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.012" length="0.0078" />
+      </geometry>
+      <material name="elbow_bearing_color">
+        <color rgba="0.59 0.69 0.76 1" />
+      </material>
+    </visual>
+    <collision name="elbow_bearing">
+      <origin xyz="0.185 0 0.008" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.012" length="0.0078" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="forearm">
+    <inertial>
+      <origin xyz="0.118198691408 0.00727566104448 0.0101876222866" rpy="0 0 0" />
+      <mass value="0.0383510546372" />
+      <inertia ixx="1.4522217338e-05" ixy="-1.42429199409e-05" ixz="-2.12974261198e-05" iyy="0.000151774307478" iyz="-3.87735128649e-06" izz="0.000144115087012" />
+    </inertial>
+    <visual name="elbow_hub">
+      <origin xyz="0 0 -0.002" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.013" length="0.008" />
+      </geometry>
+      <material name="elbow_hub_color">
+        <color rgba="0.59 0.69 0.76 1" />
+      </material>
+    </visual>
+    <collision name="elbow_hub">
+      <origin xyz="0 0 -0.002" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.013" length="0.008" />
+      </geometry>
+    </collision>
+    <visual name="lower_beam">
+      <origin xyz="0.082 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.146 0.018 0.01" />
+      </geometry>
+      <material name="lower_beam_color">
+        <color rgba="0.95 0.58 0.19 1" />
+      </material>
+    </visual>
+    <collision name="lower_beam">
+      <origin xyz="0.082 0 0" rpy="0 0 0" />
+      <geometry>
+        <box size="0.146 0.018 0.01" />
+      </geometry>
+    </collision>
+    <visual name="guide_mount">
+      <origin xyz="0.162 0.015 -0.0085" rpy="0 0 0" />
+      <geometry>
+        <box size="0.018 0.0188 0.008" />
+      </geometry>
+      <material name="guide_mount_color">
+        <color rgba="0.95 0.58 0.19 1" />
+      </material>
+    </visual>
+    <collision name="guide_mount">
+      <origin xyz="0.162 0.015 -0.0085" rpy="0 0 0" />
+      <geometry>
+        <box size="0.018 0.0188 0.008" />
+      </geometry>
+    </collision>
+    <visual name="guide_left">
+      <origin xyz="0.158 0.007 0.007" rpy="0 0 0" />
+      <geometry>
+        <box size="0.007 0.01 0.044" />
+      </geometry>
+      <material name="guide_left_color">
+        <color rgba="0.59 0.69 0.76 1" />
+      </material>
+    </visual>
+    <collision name="guide_left">
+      <origin xyz="0.158 0.007 0.007" rpy="0 0 0" />
+      <geometry>
+        <box size="0.007 0.01 0.044" />
+      </geometry>
+    </collision>
+    <visual name="guide_right">
+      <origin xyz="0.182 0.007 0.007" rpy="0 0 0" />
+      <geometry>
+        <box size="0.007 0.01 0.044" />
+      </geometry>
+      <material name="guide_right_color">
+        <color rgba="0.59 0.69 0.76 1" />
+      </material>
+    </visual>
+    <collision name="guide_right">
+      <origin xyz="0.182 0.007 0.007" rpy="0 0 0" />
+      <geometry>
+        <box size="0.007 0.01 0.044" />
+      </geometry>
+    </collision>
+    <visual name="motor_bridge">
+      <origin xyz="0.17 0.0145 0.031" rpy="0 0 0" />
+      <geometry>
+        <box size="0.031 0.017 0.004" />
+      </geometry>
+      <material name="motor_bridge_color">
+        <color rgba="0.14 0.4 0.71 1" />
+      </material>
+    </visual>
+    <collision name="motor_bridge">
+      <origin xyz="0.17 0.0145 0.031" rpy="0 0 0" />
+      <geometry>
+        <box size="0.031 0.017 0.004" />
+      </geometry>
+    </collision>
+    <visual name="lift_motor">
+      <origin xyz="0.17 0.018 0.039" rpy="0 0 0" />
+      <geometry>
+        <box size="0.018 0.018 0.016" />
+      </geometry>
+      <material name="lift_motor_color">
+        <color rgba="0.15 0.21 0.29 1" />
+      </material>
+    </visual>
+    <collision name="lift_motor">
+      <origin xyz="0.17 0.018 0.039" rpy="0 0 0" />
+      <geometry>
+        <box size="0.018 0.018 0.016" />
+      </geometry>
+    </collision>
+    <visual name="lead_screw">
+      <origin xyz="0.17 0.018 0.014" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.002" length="0.042" />
+      </geometry>
+      <material name="lead_screw_color">
+        <color rgba="0.59 0.69 0.76 1" />
+      </material>
+    </visual>
+    <collision name="lead_screw">
+      <origin xyz="0.17 0.018 0.014" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.002" length="0.042" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="carriage">
+    <inertial>
+      <origin xyz="0 0.00264454506907 -0.0262601667537" rpy="0 0 0" />
+      <mass value="0.00515173674268" />
+      <inertia ixx="5.7435195671e-06" ixy="0" ixz="0" iyy="5.64492821232e-06" iyz="-3.71392511852e-07" izz="2.26376944021e-07" />
+    </inertial>
+    <visual name="guide_block">
+      <origin xyz="0 0.007 0.001" rpy="0 0 0" />
+      <geometry>
+        <box size="0.016 0.008 0.01" />
+      </geometry>
+      <material name="guide_block_color">
+        <color rgba="0.14 0.4 0.71 1" />
+      </material>
+    </visual>
+    <collision name="guide_block">
+      <origin xyz="0 0.007 0.001" rpy="0 0 0" />
+      <geometry>
+        <box size="0.016 0.008 0.01" />
+      </geometry>
+    </collision>
+    <visual name="nut_left">
+      <origin xyz="-0.005 0.015 0.001" rpy="0 0 0" />
+      <geometry>
+        <box size="0.005 0.01 0.008" />
+      </geometry>
+      <material name="nut_left_color">
+        <color rgba="0.15 0.21 0.29 1" />
+      </material>
+    </visual>
+    <collision name="nut_left">
+      <origin xyz="-0.005 0.015 0.001" rpy="0 0 0" />
+      <geometry>
+        <box size="0.005 0.01 0.008" />
+      </geometry>
+    </collision>
+    <visual name="nut_right">
+      <origin xyz="0.005 0.015 0.001" rpy="0 0 0" />
+      <geometry>
+        <box size="0.005 0.01 0.008" />
+      </geometry>
+      <material name="nut_right_color">
+        <color rgba="0.15 0.21 0.29 1" />
+      </material>
+    </visual>
+    <collision name="nut_right">
+      <origin xyz="0.005 0.015 0.001" rpy="0 0 0" />
+      <geometry>
+        <box size="0.005 0.01 0.008" />
+      </geometry>
+    </collision>
+    <visual name="clamp_back">
+      <origin xyz="0 0.006 0.001" rpy="0 0 0" />
+      <geometry>
+        <box size="0.014 0.0016 0.009" />
+      </geometry>
+      <material name="clamp_back_color">
+        <color rgba="0.14 0.4 0.71 1" />
+      </material>
+    </visual>
+    <collision name="clamp_back">
+      <origin xyz="0 0.006 0.001" rpy="0 0 0" />
+      <geometry>
+        <box size="0.014 0.0016 0.009" />
+      </geometry>
+    </collision>
+    <visual name="clamp_front">
+      <origin xyz="0 -0.006 0.001" rpy="0 0 0" />
+      <geometry>
+        <box size="0.014 0.0016 0.009" />
+      </geometry>
+      <material name="clamp_front_color">
+        <color rgba="0.14 0.4 0.71 1" />
+      </material>
+    </visual>
+    <collision name="clamp_front">
+      <origin xyz="0 -0.006 0.001" rpy="0 0 0" />
+      <geometry>
+        <box size="0.014 0.0016 0.009" />
+      </geometry>
+    </collision>
+    <visual name="clamp_left">
+      <origin xyz="-0.006 0 0.001" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0016 0.0104 0.009" />
+      </geometry>
+      <material name="clamp_left_color">
+        <color rgba="0.14 0.4 0.71 1" />
+      </material>
+    </visual>
+    <collision name="clamp_left">
+      <origin xyz="-0.006 0 0.001" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0016 0.0104 0.009" />
+      </geometry>
+    </collision>
+    <visual name="clamp_right">
+      <origin xyz="0.006 0 0.001" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0016 0.0104 0.009" />
+      </geometry>
+      <material name="clamp_right_color">
+        <color rgba="0.14 0.4 0.71 1" />
+      </material>
+    </visual>
+    <collision name="clamp_right">
+      <origin xyz="0.006 0 0.001" rpy="0 0 0" />
+      <geometry>
+        <box size="0.0016 0.0104 0.009" />
+      </geometry>
+    </collision>
+    <visual name="marker">
+      <origin xyz="0 0 -0.0405" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.005" length="0.111" />
+      </geometry>
+      <material name="marker_color">
+        <color rgba="0.79 0.15 0.24 1" />
+      </material>
+    </visual>
+    <collision name="marker">
+      <origin xyz="0 0 -0.0405" rpy="0 0 0" />
+      <geometry>
+        <cylinder radius="0.005" length="0.111" />
+      </geometry>
+    </collision>
+    <visual name="nib">
+      <origin xyz="0 0 -0.097" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.002" />
+      </geometry>
+      <material name="nib_color">
+        <color rgba="0.15 0.21 0.29 1" />
+      </material>
+    </visual>
+    <collision name="nib">
+      <origin xyz="0 0 -0.097" rpy="0 0 0" />
+      <geometry>
+        <sphere radius="0.002" />
+      </geometry>
+    </collision>
+  </link>
+  <link name="pen_tip">
+    <visual name="tip_indicator">
+      <geometry>
+        <sphere radius="0.0011" />
+      </geometry>
+      <material name="tip_pink">
+        <color rgba=".9 .1 .4 1" />
+      </material>
+    </visual>
+    <inertial>
+      <mass value="0.00001" />
+      <inertia ixx="1e-11" ixy="0" ixz="0" iyy="1e-11" iyz="0" izz="1e-11" />
+    </inertial>
+  </link>
+  <joint name="world_anchor" type="fixed">
+    <parent link="world" />
+    <child link="base" />
+    <origin xyz="0 0 0" rpy="0 0 0" />
+  </joint>
+  <joint name="tip_frame" type="fixed">
+    <parent link="carriage" />
+    <child link="pen_tip" />
+    <origin xyz="0 0 -0.099" rpy="0 0 0" />
+  </joint>
+  <gazebo reference="tip_frame">
+    <preserveFixedJoint>true</preserveFixedJoint>
+  </gazebo>
+  <gazebo reference="pen_tip">
+    <selfCollide>false</selfCollide>
+  </gazebo>
+  <gazebo>
+    <plugin name="gz::sim::systems::JointPositionController" filename="gz-sim-joint-position-controller-system">
+      <joint_name>shoulder</joint_name>
+      <topic>/model/so101_a4/joint/shoulder/cmd_pos</topic>
+      <initial_position>0</initial_position>
+      <use_velocity_commands>true</use_velocity_commands>
+      <cmd_max>1.4</cmd_max>
+    </plugin>
+    <plugin name="gz::sim::systems::JointPositionController" filename="gz-sim-joint-position-controller-system">
+      <joint_name>elbow</joint_name>
+      <topic>/model/so101_a4/joint/elbow/cmd_pos</topic>
+      <initial_position>1.57079632679</initial_position>
+      <use_velocity_commands>true</use_velocity_commands>
+      <cmd_max>1.4</cmd_max>
+    </plugin>
+    <plugin name="gz::sim::systems::JointPositionController" filename="gz-sim-joint-position-controller-system">
+      <joint_name>lift</joint_name>
+      <topic>/model/so101_a4/joint/lift/cmd_pos</topic>
+      <initial_position>0.015</initial_position>
+      <use_velocity_commands>true</use_velocity_commands>
+      <cmd_max>0.06</cmd_max>
+    </plugin>
+    <plugin name="gz::sim::systems::JointStatePublisher" filename="gz-sim-joint-state-publisher-system" />
+    <plugin name="gz::sim::systems::PosePublisher" filename="gz-sim-pose-publisher-system">
+      <publish_link_pose>true</publish_link_pose>
+      <use_pose_vector_msg>true</use_pose_vector_msg>
+      <update_frequency>20</update_frequency>
+    </plugin>
+  </gazebo>
+  <joint name="shoulder" type="revolute">
+    <parent link="base" />
+    <child link="upper_arm" />
+    <origin xyz="0 0 0.08" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="-2.26892802759" upper="1.57079632679" effort="2.94" velocity="1.4" />
+    <dynamics damping="0.08" friction="0" />
+  </joint>
+  <joint name="elbow" type="revolute">
+    <parent link="upper_arm" />
+    <child link="forearm" />
+    <origin xyz="0.185 0 0.018" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="0.436332312999" upper="2.70526034059" effort="2.94" velocity="1.4" />
+    <dynamics damping="0.04" friction="0" />
+  </joint>
+  <joint name="lift" type="prismatic">
+    <parent link="forearm" />
+    <child link="carriage" />
+    <origin xyz="0.17 0 0" rpy="0 0 0" />
+    <axis xyz="0 0 1" />
+    <limit lower="0" upper="0.02" effort="15.0" velocity="0.06" />
+    <dynamics damping="1.0" friction="0" />
+  </joint>
+</robot>

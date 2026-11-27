@@ -1,0 +1,16 @@
+{
+  "description": "Плоттер R–R–P на базе двух приводов SO-101",
+  "link_mm": [185, 170],
+  "shoulder_height_mm": 80,
+  "elbow_rise_mm": 18,
+  "base_origin_mm": [0, 0, 0],
+  "paper_origin_mm": [90, -148.5, 0],
+  "paper_size_mm": [210, 297],
+  "shoulder_deg": [-130, 90],
+  "elbow_deg": [25, 155],
+  "lift_mm": [0, 20],
+  "tip_offset_mm": -99,
+  "home_deg_mm": [0, 90, 15],
+  "draw_command_mm": 0.35,
+  "travel_height_mm": 15
+}

@@ -1,5 +1,5 @@
 # =============================================================================
-#  ROS 2 Jazzy + VNC-десктоп + MuJoCo + LeRobot для работы с манипулятором SO-101
+#  ROS 2 Jazzy + VNC-десктоп + MuJoCo и Gazebo для SO-101
 #
 #  Доступ к рабочему столу: http://localhost:6080/vnc.html
 #  Собирается и работает на linux/amd64 и linux/arm64 (Apple Silicon).
@@ -11,8 +11,7 @@
 # =============================================================================
 
 # ros:jazzy-ros-base — официальный образ, собирается и для amd64, и для arm64.
-# Специально НЕ берём desktop-full: он тянет Gazebo и стек восприятия, которые
-# нам не нужны (симулируем в MuJoCo), зато заметно утяжеляет образ.
+# Берём ros-base и устанавливаем только нужные компоненты ROS 2 и Gazebo.
 ARG BASE_IMAGE=ros:jazzy-ros-base
 FROM ${BASE_IMAGE}
 
@@ -26,6 +25,7 @@ ARG VNC_RESOLUTION=1920x1080
 ARG INSTALL_LEROBOT=1
 # Подставляется Docker'ом автоматически: amd64 или arm64
 ARG TARGETARCH
+ARG MENAGERIE_REF=3abca2e302625cec9429c49806121ea2855cef81
 
 ENV DEBIAN_FRONTEND=noninteractive \
     ROS_DISTRO=jazzy \
@@ -132,6 +132,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     ros-${ROS_DISTRO}-xacro \
     ros-${ROS_DISTRO}-urdf \
     ros-${ROS_DISTRO}-robot-state-publisher \
+    ros-${ROS_DISTRO}-ros-gz \
     ros-${ROS_DISTRO}-joint-state-publisher \
     ros-${ROS_DISTRO}-joint-state-publisher-gui \
     # камеры и изображения
@@ -160,7 +161,7 @@ RUN python3 -m venv ${LEROBOT_VENV} \
 
 # MuJoCo: колёса есть и под x86_64, и под aarch64 — ставится одинаково везде
 RUN ${LEROBOT_VENV}/bin/pip install --no-cache-dir \
-        "mujoco>=3.3" \
+        "mujoco==3.16.0" \
         mujoco-python-viewer \
         "numpy>=2.0,<2.3" \
         scipy \
@@ -189,11 +190,15 @@ RUN if [ "${INSTALL_LEROBOT}" = "1" ]; then \
 # 5. Модель SO-101 для MuJoCo
 #    Из MuJoCo Menagerie забираем только нужные папки, а не весь репозиторий.
 # -----------------------------------------------------------------------------
-RUN git clone --depth 1 --filter=blob:none --sparse \
-        https://github.com/google-deepmind/mujoco_menagerie.git ${MENAGERIE_PATH} \
+RUN git init ${MENAGERIE_PATH} \
     && cd ${MENAGERIE_PATH} \
+    && git remote add origin https://github.com/google-deepmind/mujoco_menagerie.git \
+    && git config remote.origin.promisor true \
+    && git config remote.origin.partialclonefilter blob:none \
     && git sparse-checkout set robotstudio_so101 trs_so_arm100 \
-    && rm -rf ${MENAGERIE_PATH}/.git
+    && git fetch --depth 1 --filter=blob:none origin ${MENAGERIE_REF} \
+    && git checkout --detach FETCH_HEAD \
+    && rm -rf .git
 
 # -----------------------------------------------------------------------------
 # 5б. Примеры кода.

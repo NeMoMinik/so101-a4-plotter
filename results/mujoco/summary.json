@@ -1,0 +1,68 @@
+{
+  "passed": true,
+  "mujoco": "3.16.0",
+  "physics_steps": 93764,
+  "elapsed_sim_s": 187.528,
+  "home_tip_mm": [
+    185.00000000083242,
+    170.0,
+    13.999999999999998
+  ],
+  "checkpoint_tip_mm": [
+    288.6275277691056,
+    37.87436675607307,
+    10.999999999999996
+  ],
+  "grid_reached": 35,
+  "grid_total": 35,
+  "missed_grid_points": [],
+  "drawing_limits_mm": {
+    "xy": 0.75,
+    "z": 0.4
+  },
+  "drawing_max_xy_mm": 0.3955584295991936,
+  "drawing_rms_xy_mm": 0.20541630271268121,
+  "drawing_max_abs_z_mm": 0.09349256619972657,
+  "worst_contour_xy": {
+    "error_mm": 0.3955584295991936,
+    "target_mm": [
+      300.0,
+      30.059248165579362,
+      0.0
+    ]
+  },
+  "all_phases_max_xy_mm": 0.4351695503115615,
+  "all_phases_max_abs_z_mm": 0.5036501807608403,
+  "forbidden_contact_steps": 0,
+  "first_forbidden_contacts": [],
+  "joint_limit_violation_steps": 0,
+  "first_joint_violations": [],
+  "missing_contact_steps": 0,
+  "first_stroke_gaps": [],
+  "observed_joint_ranges_rad_rad_m": [
+    [
+      -2.0117402644884215,
+      0.13480129247669703
+    ],
+    [
+      0.6795354198785829,
+      2.6358281687957823
+    ],
+    [
+      0.0008958378281372756,
+      0.016000389184487422
+    ]
+  ],
+  "peak_effort_Nm_Nm_N": [
+    0.4767633608345818,
+    0.2826240867566412,
+    0.854719285737172
+  ],
+  "collision_detector_negative_test": [
+    "clamp_back/guide_mount",
+    "guide_block/guide_mount",
+    "guide_mount/nut_left",
+    "marker/table",
+    "nib/table"
+  ]
+}

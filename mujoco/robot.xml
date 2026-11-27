@@ -1,0 +1,172 @@
+<!-- Сгенерировано design/generate.py. -->
+<mujoco model="so101_a4_plotter">
+  <compiler angle="radian" autolimits="true" />
+  <option timestep="0.002" integrator="implicitfast" cone="elliptic" iterations="60" />
+  <default>
+    <geom friction="0.22 0.004 0.0001" solref="0.006 1" solimp="0.95 0.99 0.001" />
+  </default>
+  <worldbody>
+    <body name="base">
+      <geom name="mount_plate" type="box" pos="0 0 0.002" size="0.038 0.045 0.004" rgba="0.15 0.21 0.29 1" density="650" />
+      <geom name="pedestal" type="cylinder" pos="0 0 0.02" size="0.024 0.014" rgba="0.14 0.4 0.71 1" density="650" />
+      <geom name="shoulder_servo" type="box" pos="-0.007 0 0.0533" size="0.0225 0.013 0.0195" rgba="0.15 0.21 0.29 1" density="1680" />
+      <body name="upper_arm" pos="0 0 0.08">
+        <joint name="shoulder" type="hinge" axis="0 0 1" range="-2.26892802759 1.57079632679" damping="0.08" armature="0.006" />
+        <geom name="shoulder_hub" type="cylinder" pos="0 0 -0.00225" size="0.014 0.00425" rgba="0.59 0.69 0.76 1" density="650" />
+        <geom name="upper_beam" type="box" pos="0.0925 0 0" size="0.0845 0.012 0.006" rgba="0.14 0.4 0.71 1" density="650" />
+        <geom name="elbow_servo" type="box" pos="0.173 0 -0.006" size="0.0225 0.013 0.014" rgba="0.15 0.21 0.29 1" density="2110" />
+        <geom name="elbow_bearing" type="cylinder" pos="0.185 0 0.008" size="0.012 0.0039" rgba="0.59 0.69 0.76 1" density="650" />
+        <body name="forearm" pos="0.185 0 0.018">
+          <joint name="elbow" type="hinge" axis="0 0 1" range="0.436332312999 2.70526034059" damping="0.04" armature="0.006" />
+          <geom name="elbow_hub" type="cylinder" pos="0 0 -0.002" size="0.013 0.004" rgba="0.59 0.69 0.76 1" density="650" />
+          <geom name="lower_beam" type="box" pos="0.082 0 0" size="0.073 0.009 0.005" rgba="0.95 0.58 0.19 1" density="650" />
+          <geom name="guide_mount" type="box" pos="0.162 0.015 -0.0085" size="0.009 0.0094 0.004" rgba="0.95 0.58 0.19 1" density="650" />
+          <geom name="guide_left" type="box" pos="0.158 0.007 0.007" size="0.0035 0.005 0.022" rgba="0.59 0.69 0.76 1" density="650" />
+          <geom name="guide_right" type="box" pos="0.182 0.007 0.007" size="0.0035 0.005 0.022" rgba="0.59 0.69 0.76 1" density="650" />
+          <geom name="motor_bridge" type="box" pos="0.17 0.0145 0.031" size="0.0155 0.0085 0.002" rgba="0.14 0.4 0.71 1" density="650" />
+          <geom name="lift_motor" type="box" pos="0.17 0.018 0.039" size="0.009 0.009 0.008" rgba="0.15 0.21 0.29 1" density="1400" />
+          <geom name="lead_screw" type="cylinder" pos="0.17 0.018 0.014" size="0.002 0.021" rgba="0.59 0.69 0.76 1" density="7800" />
+          <body name="carriage" pos="0.17 0 0">
+            <joint name="lift" type="slide" axis="0 0 1" range="0 0.02" damping="1.0" armature="0.001" />
+            <geom name="guide_block" type="box" pos="0 0.007 0.001" size="0.008 0.004 0.005" rgba="0.14 0.4 0.71 1" density="650" />
+            <geom name="nut_left" type="box" pos="-0.005 0.015 0.001" size="0.0025 0.005 0.004" rgba="0.15 0.21 0.29 1" density="650" />
+            <geom name="nut_right" type="box" pos="0.005 0.015 0.001" size="0.0025 0.005 0.004" rgba="0.15 0.21 0.29 1" density="650" />
+            <geom name="clamp_back" type="box" pos="0 0.006 0.001" size="0.007 0.0008 0.0045" rgba="0.14 0.4 0.71 1" density="650" />
+            <geom name="clamp_front" type="box" pos="0 -0.006 0.001" size="0.007 0.0008 0.0045" rgba="0.14 0.4 0.71 1" density="650" />
+            <geom name="clamp_left" type="box" pos="-0.006 0 0.001" size="0.0008 0.0052 0.0045" rgba="0.14 0.4 0.71 1" density="650" />
+            <geom name="clamp_right" type="box" pos="0.006 0 0.001" size="0.0008 0.0052 0.0045" rgba="0.14 0.4 0.71 1" density="650" />
+            <geom name="marker" type="cylinder" pos="0 0 -0.0405" size="0.005 0.0555" rgba="0.79 0.15 0.24 1" density="380" />
+            <geom name="nib" type="sphere" pos="0 0 -0.097" size="0.002" rgba="0.15 0.21 0.29 1" density="900" solref="0.004 1.5" friction="0.05 0.004 0.0001" />
+            <site name="pen_tip" pos="0 0 -0.099" size="0.0012" rgba=".87 .12 .28 .60" />
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <actuator>
+    <position name="shoulder_motor" joint="shoulder" kp="400" kv="3.2" ctrlrange="-2.26892802759 1.57079632679" forcerange="-2.94 2.94" />
+    <position name="elbow_motor" joint="elbow" kp="240" kv="1.4" ctrlrange="0.436332312999 2.70526034059" forcerange="-2.94 2.94" />
+    <position name="lift_motor" joint="lift" kp="1500" kv="4" ctrlrange="0 0.02" forcerange="-15 15" />
+  </actuator>
+  <contact>
+    <pair geom1="mount_plate" geom2="shoulder_hub" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="mount_plate" geom2="upper_beam" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="mount_plate" geom2="elbow_servo" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="mount_plate" geom2="elbow_bearing" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="pedestal" geom2="shoulder_hub" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="pedestal" geom2="upper_beam" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="pedestal" geom2="elbow_servo" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="pedestal" geom2="elbow_bearing" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="shoulder_servo" geom2="shoulder_hub" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="shoulder_servo" geom2="upper_beam" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="shoulder_servo" geom2="elbow_servo" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="shoulder_servo" geom2="elbow_bearing" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="shoulder_hub" geom2="elbow_hub" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="shoulder_hub" geom2="lower_beam" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="shoulder_hub" geom2="guide_mount" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="shoulder_hub" geom2="guide_left" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="shoulder_hub" geom2="guide_right" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="shoulder_hub" geom2="motor_bridge" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="shoulder_hub" geom2="lift_motor" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="shoulder_hub" geom2="lead_screw" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="upper_beam" geom2="elbow_hub" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="upper_beam" geom2="lower_beam" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="upper_beam" geom2="guide_mount" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="upper_beam" geom2="guide_left" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="upper_beam" geom2="guide_right" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="upper_beam" geom2="motor_bridge" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="upper_beam" geom2="lift_motor" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="upper_beam" geom2="lead_screw" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_servo" geom2="elbow_hub" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_servo" geom2="lower_beam" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_servo" geom2="guide_mount" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_servo" geom2="guide_left" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_servo" geom2="guide_right" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_servo" geom2="motor_bridge" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_servo" geom2="lift_motor" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_servo" geom2="lead_screw" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_bearing" geom2="elbow_hub" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_bearing" geom2="lower_beam" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_bearing" geom2="guide_mount" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_bearing" geom2="guide_left" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_bearing" geom2="guide_right" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_bearing" geom2="motor_bridge" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_bearing" geom2="lift_motor" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_bearing" geom2="lead_screw" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_hub" geom2="guide_block" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_hub" geom2="nut_left" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_hub" geom2="nut_right" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_hub" geom2="clamp_back" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_hub" geom2="clamp_front" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_hub" geom2="clamp_left" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_hub" geom2="clamp_right" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_hub" geom2="marker" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="elbow_hub" geom2="nib" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lower_beam" geom2="guide_block" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lower_beam" geom2="nut_left" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lower_beam" geom2="nut_right" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lower_beam" geom2="clamp_back" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lower_beam" geom2="clamp_front" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lower_beam" geom2="clamp_left" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lower_beam" geom2="clamp_right" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lower_beam" geom2="marker" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lower_beam" geom2="nib" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_mount" geom2="guide_block" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_mount" geom2="nut_left" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_mount" geom2="nut_right" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_mount" geom2="clamp_back" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_mount" geom2="clamp_front" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_mount" geom2="clamp_left" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_mount" geom2="clamp_right" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_mount" geom2="marker" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_mount" geom2="nib" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_left" geom2="guide_block" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_left" geom2="nut_left" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_left" geom2="nut_right" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_left" geom2="clamp_back" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_left" geom2="clamp_front" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_left" geom2="clamp_left" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_left" geom2="clamp_right" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_left" geom2="marker" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_left" geom2="nib" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_right" geom2="guide_block" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_right" geom2="nut_left" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_right" geom2="nut_right" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_right" geom2="clamp_back" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_right" geom2="clamp_front" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_right" geom2="clamp_left" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_right" geom2="clamp_right" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_right" geom2="marker" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="guide_right" geom2="nib" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="motor_bridge" geom2="guide_block" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="motor_bridge" geom2="nut_left" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="motor_bridge" geom2="nut_right" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="motor_bridge" geom2="clamp_back" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="motor_bridge" geom2="clamp_front" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="motor_bridge" geom2="clamp_left" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="motor_bridge" geom2="clamp_right" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="motor_bridge" geom2="marker" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="motor_bridge" geom2="nib" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lift_motor" geom2="guide_block" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lift_motor" geom2="nut_left" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lift_motor" geom2="nut_right" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lift_motor" geom2="clamp_back" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lift_motor" geom2="clamp_front" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lift_motor" geom2="clamp_left" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lift_motor" geom2="clamp_right" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lift_motor" geom2="marker" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lift_motor" geom2="nib" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lead_screw" geom2="guide_block" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lead_screw" geom2="nut_left" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lead_screw" geom2="nut_right" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lead_screw" geom2="clamp_back" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lead_screw" geom2="clamp_front" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lead_screw" geom2="clamp_left" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lead_screw" geom2="clamp_right" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lead_screw" geom2="marker" solref="0.006 1" solimp="0.95 0.99 0.001" />
+    <pair geom1="lead_screw" geom2="nib" solref="0.006 1" solimp="0.95 0.99 0.001" />
+  </contact>
+  <keyframe>
+    <key name="home" qpos="0 1.57079632679 0.015" ctrl="0 1.57079632679 0.0150336923583" />
+  </keyframe>
+</mujoco>

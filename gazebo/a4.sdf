@@ -1,0 +1,69 @@
+<!-- Сгенерировано design/generate.py. -->
+<sdf version="1.9">
+  <world name="a4">
+    <physics name="step_2ms" type="ignored">
+      <max_step_size>0.002</max_step_size>
+      <real_time_factor>1.0</real_time_factor>
+    </physics>
+    <plugin filename="gz-sim-physics-system" name="gz::sim::systems::Physics" />
+    <plugin filename="gz-sim-user-commands-system" name="gz::sim::systems::UserCommands" />
+    <plugin filename="gz-sim-scene-broadcaster-system" name="gz::sim::systems::SceneBroadcaster" />
+    <scene>
+      <ambient>.56 .57 .61 1</ambient>
+      <background>.18 .23 .30 1</background>
+      <grid>false</grid>
+    </scene>
+    <light type="directional" name="overhead">
+      <direction>.1 .35 -1</direction>
+      <diffuse>.92 .93 .98 1</diffuse>
+    </light>
+    <model name="table">
+      <static>true</static>
+      <pose>0.135 0 -0.017 0 0 0</pose>
+      <link name="surface">
+        <collision name="table">
+          <geometry>
+            <box>
+              <size>0.85 0.75 0.03</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="table">
+          <geometry>
+            <box>
+              <size>0.85 0.75 0.03</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.2 0.25 0.31 1</ambient>
+            <diffuse>0.2 0.25 0.31 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+    <model name="paper">
+      <static>true</static>
+      <pose>0.195 0 -0.001 0 0 0</pose>
+      <link name="surface">
+        <collision name="paper">
+          <geometry>
+            <box>
+              <size>0.21 0.297 0.002</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="paper">
+          <geometry>
+            <box>
+              <size>0.21 0.297 0.002</size>
+            </box>
+          </geometry>
+          <material>
+            <ambient>0.97 0.96 0.9 1</ambient>
+            <diffuse>0.97 0.96 0.9 1</diffuse>
+          </material>
+        </visual>
+      </link>
+    </model>
+  </world>
+</sdf>

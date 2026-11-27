@@ -1,0 +1,15 @@
+<!-- Сгенерировано design/generate.py. -->
+<mujoco model="a4_scene">
+  <include file="robot.xml" />
+  <statistic center="0.15 0 0.03" extent="0.52" />
+  <visual>
+    <global offwidth="1200" offheight="900" azimuth="135" elevation="-56" />
+  </visual>
+  <worldbody>
+    <light pos="0.1 -0.3 0.65" dir="0.1 0.4 -1" diffuse=".88 .88 .88" />
+    <camera name="top" pos="0.14 0 0.64" xyaxes="1 0 0 0 1 0" fovy="43" />
+    <camera name="overview" pos="0.52 -0.54 0.52" xyaxes="0.82 0.57 0 -0.35 0.49 0.80" fovy="36" />
+    <geom name="table" type="plane" pos="0 0 -.002" size=".55 .45 .02" rgba=".20 .25 .31 1" />
+    <geom name="paper" type="box" pos="0.195 0 -0.001" size="0.105 0.1485 0.001" rgba="0.97 0.96 0.9 1" density="650" solref="0.004 1.5" friction="0.05 0.004 0.0001" />
+  </worldbody>
+</mujoco>

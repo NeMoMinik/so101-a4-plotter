@@ -1,0 +1,50 @@
+{
+  "assembly": "SO101_A4_Plotter",
+  "solid_count": 24,
+  "groups": {
+    "base": [
+      "mount_plate",
+      "pedestal",
+      "shoulder_servo"
+    ],
+    "upper_arm": [
+      "shoulder_hub",
+      "upper_beam",
+      "elbow_servo",
+      "elbow_bearing"
+    ],
+    "forearm": [
+      "elbow_hub",
+      "lower_beam",
+      "guide_mount",
+      "guide_left",
+      "guide_right",
+      "motor_bridge",
+      "lift_motor",
+      "lead_screw"
+    ],
+    "carriage": [
+      "guide_block",
+      "nut_left",
+      "nut_right",
+      "clamp_back",
+      "clamp_front",
+      "clamp_left",
+      "clamp_right",
+      "marker",
+      "nib"
+    ]
+  },
+  "axis_distances_xy_mm": [
+    185.0,
+    170.0
+  ],
+  "elbow_rise_mm": 18.0,
+  "tip_relative_to_carriage_mm": -99.0,
+  "home_tip_mm": [
+    185.0,
+    170.0,
+    14.0
+  ],
+  "max_difference_mm": 0.0
+}
