@@ -138,7 +138,7 @@ def urdf(check):
     element(element(root, "gazebo", reference="tip_frame"), "preserveFixedJoint", "true")
     element(root, "gazebo", reference="pen_tip").append(ET.fromstring(
         '<selfCollide>false</selfCollide>'))
-    # Keep the measured frame as a lightweight link in the translated SDF.
+    # Небольшая масса сохраняет систему координат кончика отдельным звеном в Gazebo.
     inertia = element(tip, "inertial")
     element(inertia, "mass", value="0.00001")
     element(inertia, "inertia", ixx="1e-11", ixy="0", ixz="0", iyy="1e-11", iyz="0", izz="1e-11")

@@ -6,6 +6,7 @@ import subprocess
 import sys
 import time
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 import rclpy
 from rclpy.node import Node
@@ -76,27 +77,52 @@ class Demo(Node):
 
 
 def screenshot(folder, label):
-    directory = folder / label
-    directory.mkdir(exist_ok=True)
-    existing = set(directory.glob("*.png"))
-    deadline = time.monotonic() + 15
-    while time.monotonic() < deadline:
-        response = subprocess.run(["gz", "service", "-s", "/gui/screenshot", "--reqtype",
-                                   "gz.msgs.StringMsg", "--reptype", "gz.msgs.Boolean", "--timeout", "1000",
-                                   "--req", "data: " + json.dumps(str(directory.resolve()))],
-                                  capture_output=True, text=True, timeout=4)
-        if response.returncode == 0 and "true" in response.stdout:
+    """Дождаться, когда графическое окно отрисует и удержит контрольную позу."""
+    from PIL import Image, ImageStat
+
+    previous = None
+    stable_since = None
+    deadline = time.monotonic() + 30
+    with TemporaryDirectory(dir=folder) as temp:
+        directory = Path(temp)
+        while time.monotonic() < deadline:
+            try:
+                response = subprocess.run(
+                    ["gz", "service", "-s", "/gui/screenshot", "--reqtype", "gz.msgs.StringMsg",
+                     "--reptype", "gz.msgs.Boolean", "--timeout", "1000",
+                     "--req", "data: " + json.dumps(str(directory.resolve()))],
+                    capture_output=True, text=True, timeout=6)
+            except subprocess.TimeoutExpired:
+                continue
+            if response.returncode != 0 or "true" not in response.stdout:
+                time.sleep(.25)
+                continue
+            image = None
             for _ in range(30):
-                fresh = set(directory.glob("*.png")) - existing
-                if fresh:
-                    time.sleep(.35)
-                    fresh.pop().replace(folder / f"gazebo-{label}.png")
-                    if not any(directory.iterdir()):
-                        directory.rmdir()
+                for candidate in directory.glob("*.png"):
+                    try:
+                        with Image.open(candidate) as frame:
+                            image = frame.convert("RGB").resize((160, 100))
+                        break
+                    except OSError:
+                        continue
+                if image is not None:
+                    break
+                time.sleep(.1)
+            if image is None:
+                continue
+            signature = image.tobytes()
+            if signature != previous or max(ImageStat.Stat(image).stddev) < 10:
+                stable_since = None
+            else:
+                stable_since = stable_since or time.monotonic()
+                if time.monotonic() - stable_since >= 1.5:
+                    candidate.replace(folder / f"gazebo-{label}.png")
                     return
-                time.sleep(.10)
-        time.sleep(.20)
-    raise RuntimeError("Gazebo не сохранил кадр " + label)
+            candidate.unlink()
+            previous = signature
+            time.sleep(.55)
+    raise RuntimeError(f"Gazebo не отрисовал устойчивый кадр для позы {label}")
 
 
 def main():
@@ -114,6 +140,12 @@ def main():
     node = Demo()
     report = {"passed": False, "poses": []}
     try:
+        if args.snapshots:
+            # Gazebo GUI может подключиться после первого сообщения с позой робота.
+            # Дожидаемся сцены и задаём движение, которое уже увидит графический клиент.
+            with TemporaryDirectory(dir=args.snapshots) as ready:
+                screenshot(Path(ready), "ready")
+            node.move("prepare_camera", CHECKPOINT)
         for label, pose in poses:
             report["poses"].append(node.move(label, pose))
             if args.snapshots and label in ("home", "checkpoint", "on_paper"):

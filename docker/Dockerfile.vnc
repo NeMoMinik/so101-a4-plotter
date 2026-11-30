@@ -2,16 +2,12 @@
 #  ROS 2 Jazzy + VNC-десктоп + MuJoCo и Gazebo для SO-101
 #
 #  Доступ к рабочему столу: http://localhost:6080/vnc.html
-#  Собирается и работает на linux/amd64 и linux/arm64 (Apple Silicon).
-#
-#  Сборка:
-#     docker build -f Dockerfile.vnc -t so101-desktop .
-#  Сборка без тяжёлых ML-зависимостей (быстрее, образ меньше примерно вдвое):
-#     docker build -f Dockerfile.vnc --build-arg INSTALL_LEROBOT=0 -t so101-desktop .
+#  Сборка из корня проекта:
+#     docker compose build
+#  Вручную, из той же папки:
+#     docker build -f docker/Dockerfile.vnc --build-arg INSTALL_LEROBOT=0 -t so101-a4-plotter:local docker
 # =============================================================================
 
-# ros:jazzy-ros-base — официальный образ, собирается и для amd64, и для arm64.
-# Берём ros-base и устанавливаем только нужные компоненты ROS 2 и Gazebo.
 ARG BASE_IMAGE=ros:jazzy-ros-base
 FROM ${BASE_IMAGE}
 
@@ -21,7 +17,7 @@ ARG USER_GID=1000
 ARG VNC_PASSWORD=student
 ARG VNC_RESOLUTION=1920x1080
 # 1 — ставить lerobot и torch (нужны для обучения политик и работы с реальным SO-101)
-# 0 — только ROS 2, MuJoCo и модели: образ примерно вдвое легче
+# 0 — окружение симуляторов без torch и LeRobot
 ARG INSTALL_LEROBOT=1
 # Подставляется Docker'ом автоматически: amd64 или arm64
 ARG TARGETARCH
@@ -32,8 +28,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
     LANG=C.UTF-8 \
     LC_ALL=C.UTF-8 \
     DISPLAY=:1 \
-    # glx — рендеринг через X-сервер VNC (работает везде).
-    # Если 3D-окно падает или чёрное: docker run -e MUJOCO_GL=osmesa ...
+    # MuJoCo рисует в окне X-сервера VNC через GLX.
     MUJOCO_GL=glx \
     PYOPENGL_PLATFORM=glx \
     MENAGERIE_PATH=/opt/mujoco_menagerie \
@@ -68,6 +63,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     python3-venv \
     python3-dev \
     python3-numpy \
+    # python3-matplotlib устанавливает Pillow для проверки снимков Gazebo
     python3-matplotlib \
     python3-opencv \
     python3-serial \
@@ -95,7 +91,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 # -----------------------------------------------------------------------------
 # 2. VNC и рабочий стол XFCE
-#    (без --no-install-recommends: иначе десктоп собирается неполным)
+#    Для XFCE устанавливаем рекомендованные пакеты.
 # -----------------------------------------------------------------------------
 RUN apt-get update && apt-get install -y \
     tigervnc-standalone-server \
@@ -112,12 +108,11 @@ RUN apt-get update && apt-get install -y \
     xfonts-100dpi \
     xfonts-cyrillic \
     fonts-dejavu \
-    && apt-get purge -y xfce4-screensaver light-locker 2>/dev/null || true \
+    && (apt-get purge -y xfce4-screensaver light-locker 2>/dev/null || true) \
     && rm -rf /var/lib/apt/lists/*
 
 # -----------------------------------------------------------------------------
 # 3. Инструменты ROS 2
-#    Все пакеты выпущены для Jazzy и собираются как под amd64, так и под arm64.
 # -----------------------------------------------------------------------------
 RUN apt-get update && apt-get install -y --no-install-recommends \
     # визуализация
@@ -150,16 +145,12 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 # -----------------------------------------------------------------------------
 # 4. Python-окружение для MuJoCo и LeRobot
 #
-#    Зачем отдельный venv: Ubuntu 24.04 запрещает pip install в системный python
-#    (PEP 668), а lerobot требует numpy 2.x, тогда как ROS 2 Jazzy собран под
-#    numpy 1.26. Держим их раздельно, чтобы не сломать rclpy и cv_bridge.
-#      системный python3 → мир ROS 2 (rclpy, cv_bridge)
-#      $LEROBOT_VENV     → мир MuJoCo и LeRobot
+#    ROS 2 использует системный Python. MuJoCo, NumPy 2 и необязательные
+#    пакеты для реальной руки устанавливаются в отдельное окружение.
 # -----------------------------------------------------------------------------
 RUN python3 -m venv ${LEROBOT_VENV} \
     && ${LEROBOT_VENV}/bin/pip install --no-cache-dir --upgrade pip setuptools wheel
 
-# MuJoCo: колёса есть и под x86_64, и под aarch64 — ставится одинаково везде
 RUN ${LEROBOT_VENV}/bin/pip install --no-cache-dir \
         "mujoco==3.16.0" \
         mujoco-python-viewer \
@@ -170,9 +161,8 @@ RUN ${LEROBOT_VENV}/bin/pip install --no-cache-dir \
         pyserial \
         ipython
 
-# LeRobot с поддержкой сервоприводов Feetech — это то, что стоит в SO-101.
-# На amd64 берём torch из CPU-индекса (иначе тянутся пакеты CUDA на несколько ГБ).
-# На arm64 такого индекса нет, но обычное колесо с PyPI и так CPU-только.
+# Необязательная установка LeRobot для работы с приводами Feetech.
+# Для amd64 используем сборку PyTorch для CPU.
 RUN if [ "${INSTALL_LEROBOT}" = "1" ]; then \
         if [ "${TARGETARCH}" = "amd64" ]; then \
             ${LEROBOT_VENV}/bin/pip install --no-cache-dir \
@@ -202,9 +192,7 @@ RUN git init ${MENAGERIE_PATH} \
 
 # -----------------------------------------------------------------------------
 # 5б. Примеры кода.
-#     Лежат в /opt/so101/examples, а НЕ в ~/work — иначе их закрывает папка,
-#     примонтированная с хоста через -v. В ~/work они попадают при старте
-#     контейнера, см. entrypoint ниже.
+#     При старте entrypoint копирует примеры в ~/work.
 # -----------------------------------------------------------------------------
 RUN mkdir -p /opt/so101/examples \
  && printf '%s\n' \
@@ -265,8 +253,7 @@ RUN (groupadd --gid $USER_GID $USERNAME 2>/dev/null || groupmod -n $USERNAME $(g
     && chown -R $USER_UID:$USER_GID ${LEROBOT_VENV} ${MENAGERIE_PATH} /opt/so101
 
 USER $USERNAME
-# Docker НЕ выставляет HOME сам при смене пользователя: без этой строки
-# и алиасы с ~, и entrypoint будут смотреть в /root
+# Путь нужен для примеров и настроек пользователя student.
 ENV HOME=/home/${USERNAME}
 WORKDIR /home/$USERNAME
 
@@ -330,16 +317,14 @@ RUN printf '%s\n' \
 
 # -----------------------------------------------------------------------------
 # 10. Entrypoint.
-#     Папка ~/work обычно примонтирована с хоста и приезжает пустой, а иногда и
-#     принадлежащей root. Здесь мы забираем её себе и кладём туда примеры,
-#     не затирая то, что студент уже написал сам.
+#     В доступной для записи папке ~/work дополняем отсутствующие примеры.
 # -----------------------------------------------------------------------------
 RUN printf '%s\n' \
     '#!/bin/bash' \
     'set -e' \
     'WORK="${HOME:-/home/student}/work"' \
     'mkdir -p "$WORK" 2>/dev/null || sudo mkdir -p "$WORK"' \
-    'if [ ! -w "$WORK" ]; then sudo chown -R student:student "$WORK"; fi' \
+    'if [ ! -w "$WORK" ]; then sudo chown student:student "$WORK"; fi' \
     'for f in /opt/so101/examples/*.py; do' \
     '    [ -e "$WORK/$(basename "$f")" ] || cp "$f" "$WORK/"' \
     'done' \

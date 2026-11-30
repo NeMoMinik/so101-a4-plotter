@@ -1,58 +1,56 @@
-# SO-101 рисует на А4
+# Плоттер SO-101 для листа А4
 
-Учебный вариант настольного плоттера. Два привода класса STS3215 от SO-101 поворачивают звенья в горизонтальной плоскости, а вертикальная каретка поднимает маркер. В MuJoCo проверены все 35 точек листа, замкнутый контур, квадрат 40 мм и окружность радиуса 35 мм. Максимальная измеренная ошибка при рисовании в XY составила 0,396 мм.
+Два горизонтальных звена перемещают маркер по листу, а каретка поднимает его между штрихами. Длины звеньев — 185 и 170 мм. В MuJoCo плоттер касается всех 35 точек сетки, обводит лист и рисует квадрат и окружность. На проверенной траектории максимальное отклонение кончика в плоскости листа составило 0,396 мм.
 
-| Что открыть | Файл |
-|---|---|
-| Обоснование, кинематика, результаты и допущения | [Расчёт и проверка](docs/REPORT.md) |
-| Сборка из 24 именованных деталей | [STEP](cad/assembly.step) · [вид сборки](results/assembly.png) |
-| Измеренный след в масштабе 1:1 | [PDF](results/mujoco/drawing.pdf) · [PNG](results/mujoco/drawing.png) |
-| Контрольные позы и кадры | [Gazebo](results/gazebo/), [проверка приводов MuJoCo](results/mujoco-actuators.json) |
-| Материалы защиты | [Сценарий на 8 минут](docs/DEFENSE.md) · [Лист команды](docs/TEAM.md) |
+[Посмотреть рисунок](results/mujoco/drawing.png) · [Открыть сборку STEP](cad/assembly.step) · [Прочитать расчёт](docs/REPORT.md)
 
-## Быстрый запуск MuJoCo
+## Запустить рисунок в MuJoCo
 
-Linux, Python 3.12–3.14 с `venv`. Команды выполнять из корня проекта.
+Команды выполняются из корня проекта. Для Linux с Python 3.12:
 
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
-python design/generate.py --check
-python verification/layout.py --csv /tmp/so101-targets.csv
-python mujoco/run.py --exercise /tmp/so101-actuators.json
-python verification/check.py --output /tmp/so101-mujoco
+python verification/check.py --view --output build/drawing
 ```
 
-Проверка А4 создаёт `summary.json`, полный `trace.csv`, `drawing.pdf` и `drawing.png`. При превышении критериев сводка сохраняется, а программа возвращает ненулевой код. Для печати PDF в масштабе 1:1 используйте A3 и масштаб 100%. Архивный `results/mujoco/trace.csv.gz` содержит полный журнал итогового прогона. Чтобы посмотреть начальную позу, выполните `python mujoco/run.py --view`. Чтобы увидеть движение и появление следа, выполните `python verification/check.py --view --output /tmp/so101-mujoco-view`. Демонстрация занимает около трёх минут симуляции.
+В Windows PowerShell можно запустить тот же пример:
 
-## Gazebo Harmonic и ROS 2 Jazzy
+```powershell
+py -3.12 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe verification/check.py --view --output build/drawing
+```
 
-На Ubuntu 24.04 с установленным ROS 2 Jazzy требуются `ros-jazzy-ros-gz` и графический сеанс для окна. Робот загружается из URDF. Демонстрация последовательно двигает три привода и завершает движение на листе. Файл результата содержит положения, опубликованные самим Gazebo.
+Маркер сначала обходит сетку 5 × 7, затем рисует контур А4, квадрат со стороной 40 мм и окружность радиусом 35 мм. Прогон занимает около трёх минут модельного времени. Для проверки без окна уберите `--view`.
+
+В `build/drawing/summary.json` смотрите `passed`, число достигнутых точек, ошибки и контакты. В `trace.csv` записаны заданные и фактические координаты на каждом шаге. В той же папке появятся PNG и PDF. Чтобы распечатать след в натуральную величину, выберите лист A3 и масштаб 100%. [Результаты из репозитория](results/mujoco/)
+
+## Показать движения в Gazebo
+
+Нужны Ubuntu 24.04, ROS 2 Jazzy и Gazebo Harmonic с мостом ROS. Для сохранения кадров демонстрация использует Pillow. В новом терминале с системным Python выполните:
 
 ```sh
-sudo apt install ros-jazzy-ros-gz
+sudo apt install ros-jazzy-ros-gz python3-pil
 source /opt/ros/jazzy/setup.bash
 ros2 launch "$PWD/gazebo/plotter.launch.py" output:=/tmp/so101-gazebo.json
 ```
 
-Проверка без графического окна и запись кадров доступны отдельными командами.
+В окне по очереди двигаются плечо, локоть и каретка. В последней позе маркер опускается в центр листа. Чтобы сохранить три кадра, добавьте к команде `snapshots:=/tmp/so101-frames`. Для проверки без окна используйте `headless:=true`. Сверить координаты можно с [записью шести поз](results/gazebo/gazebo.json).
 
-```sh
-ros2 launch "$PWD/gazebo/plotter.launch.py" headless:=true output:=/tmp/so101-gazebo.json
-ros2 launch "$PWD/gazebo/plotter.launch.py" output:=/tmp/so101-gazebo.json snapshots:=/tmp/so101-frames
-```
+## Запустить оба симулятора через Docker
 
-## Запуск в учебном Docker
-
-При первой сборке нужен интернет. Для графического запуска откройте [рабочий стол контейнера](http://localhost:6080/vnc.html) и введите учебный пароль `student`. В терминале рабочего стола доступны исходные демонстрации `so101sim` и `so101wave`.
+Для первой сборки нужен интернет. Размер проверенного образа для `linux/amd64` по данным Docker — 8,69 ГБ. Из корня проекта выполните:
 
 ```sh
 docker compose build
 docker compose up -d
 ```
 
-Плоттер и проверка в терминале рабочего стола контейнера.
+Откройте [рабочий стол](http://localhost:6080/vnc.html), нажмите **Connect** и введите пароль `student`. Если порт 6080 занят, укажите `SO101_PORT=6081` в файле `.env` перед запуском. Рабочий стол тогда откроется на порту 6081.
+
+В терминале рабочего стола можно запустить рисунок и после его завершения открыть Gazebo:
 
 ```sh
 /opt/lerobot-venv/bin/python /project/verification/check.py --view --output /tmp/so101-mujoco
@@ -60,33 +58,13 @@ source /opt/ros/jazzy/setup.bash
 LIBGL_ALWAYS_SOFTWARE=1 ros2 launch /project/gazebo/plotter.launch.py
 ```
 
-Из терминала на хосте можно сохранить прогон в доступную на запись папку. В базовом сервисе `/project` доступен на чтение.
+Репозиторий смонтирован в `/project` только для чтения. Чтобы забрать новый рисунок на компьютер, до остановки контейнера выполните на хосте `docker compose cp so101:/tmp/so101-mujoco ./so101-mujoco-output`. Завершите работу командой `docker compose down`.
 
-```sh
-mkdir -p /tmp/so101-mujoco
-docker compose run --rm --no-deps -v /tmp/so101-mujoco:/results \
-  --entrypoint /opt/lerobot-venv/bin/python so101 \
-  /project/verification/check.py --output /results
-docker compose down
-```
+## Файлы проекта
 
-Если занят порт 6080, добавьте `SO101_PORT=6081` в `.env` и откройте рабочий стол на порту 6081.
-
-## Пересборка геометрии и сравнение с исходным роботом
-
-Размеры и пределы лежат в `design/candidate.json`. Детали, система координат и прямая кинематика находятся в `design/model.py`. MJCF, URDF и SDF обновляются командой `python design/generate.py`. CAD экспортируется из общих параметров Open CASCADE.
-
-```sh
-python -m pip install -r cad/requirements.txt
-python cad/build.py
-python cad/build.py --check
-python cad/preview.py
-```
-
-Сравнение исходной руки требует `robotstudio_so101/so101.xml` и соседний каталог `assets` из MuJoCo Menagerie. В отчёте указан проверенный коммит и SHA-256 файла.
-
-```sh
-python verification/compare.py --stock /path/to/robotstudio_so101/so101.xml --output /tmp/so101-comparison
-```
-
-В учебном образе используйте `/opt/lerobot-venv/bin/python`, а для `--stock` задайте `/opt/mujoco_menagerie/robotstudio_so101/so101.xml`.
+| Что нужно | Где открыть |
+|---|---|
+| Размеры звеньев, пределы суставов, положение листа | [Параметры](design/candidate.json) и [геометрия деталей](design/model.py) |
+| Проверка расчёта, сборки и приводов отдельными командами | [Технические заметки](docs/SOL.md) |
+| Обмер STEP и вид сборки | [Размеры](results/cad.json) и [вид с подписями](results/assembly.png) |
+| Подготовка к сдаче | [Пункты ТЗ](docs/PLAN.md), [план выступления](docs/DEFENSE.md) и [состав команды](docs/TEAM.md) |

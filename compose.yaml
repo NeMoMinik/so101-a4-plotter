@@ -1,6 +1,6 @@
 services:
   so101:
-    image: so101-desktop
+    image: so101-a4-plotter:local
     pull_policy: never
     build:
       context: docker

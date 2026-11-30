@@ -1,4 +1,4 @@
-"""ROS 2 Jazzy + Gazebo Harmonic. Spawn URDF, bridge commands, run the demonstration."""
+"""Запускает мир А4, загружает URDF и проверяет движение трёх суставов в Gazebo."""
 from pathlib import Path
 import sys
 
@@ -34,20 +34,32 @@ def configure(context):
     demo = ExecuteProcess(cmd=[sys.executable, "-u", str(HERE / "demo.py"), "--output", output,
                                *(["--snapshots", snapshots] if snapshots else [])], output="screen")
 
-    def spawned(event, _context):
+    def spawned(event, context):
+        if context.is_shutdown:
+            return []
         if event.returncode != 0:
-            return [EmitEvent(event=Shutdown(reason="Не удалось загрузить URDF в Gazebo"))]
+            raise RuntimeError(f"Не удалось загрузить URDF в Gazebo (код {event.returncode})")
         return [bridge, demo]
 
-    def demonstrated(event, _context):
-        if headless or snapshots or event.returncode:
-            return [EmitEvent(event=Shutdown(reason=f"Демонстрация завершилась с кодом {event.returncode}"))]
+    def demonstrated(event, context):
+        if context.is_shutdown:
+            return []
+        if event.returncode:
+            raise RuntimeError(f"Проверка Gazebo завершилась с кодом {event.returncode}")
+        if headless or snapshots:
+            return [EmitEvent(event=Shutdown(reason="Все контрольные позы пройдены"))]
         return []
+
+    def world_stopped(event, context):
+        if context.is_shutdown:
+            return []
+        if headless or snapshots or event.returncode:
+            raise RuntimeError(f"Gazebo остановился до окончания проверки (код {event.returncode})")
+        return [EmitEvent(event=Shutdown(reason="Окно Gazebo закрыто"))]
 
     return [RegisterEventHandler(OnProcessExit(target_action=spawn, on_exit=spawned)),
             RegisterEventHandler(OnProcessExit(target_action=demo, on_exit=demonstrated)),
-            RegisterEventHandler(OnProcessExit(target_action=world, on_exit=[
-                EmitEvent(event=Shutdown(reason="Gazebo завершил работу"))])), world, spawn]
+            RegisterEventHandler(OnProcessExit(target_action=world, on_exit=world_stopped)), world, spawn]
 
 
 def generate_launch_description():

@@ -20,6 +20,7 @@ from OCP.TDataStd import TDataStd_Name
 from OCP.TDF import TDF_Label
 from OCP.OCP.collections import Sequence_TDF_Label
 from OCP.TDocStd import TDocStd_Document
+from OCP.TopAbs import TopAbs_SOLID
 from OCP.TopLoc import TopLoc_Location
 from OCP.XCAFDoc import XCAFDoc_ColorGen, XCAFDoc_DocumentTool
 from OCP.gp import gp_Ax1, gp_Pnt, gp_Dir, gp_Trsf, gp_Vec
@@ -53,7 +54,15 @@ def document():
     return doc, XCAFDoc_DocumentTool.ShapeTool_s(doc.Main())
 
 
+def placement(position, angle):
+    transform = gp_Trsf()
+    transform.SetRotation(gp_Ax1(gp_Pnt(0, 0, 0), gp_Dir(0, 0, 1)), angle)
+    transform.SetTranslationPart(gp_Vec(*position))
+    return TopLoc_Location(transform)
+
+
 def export(path):
+    path.parent.mkdir(parents=True, exist_ok=True)
     doc, shapes = document()
     colors = XCAFDoc_DocumentTool.ColorTool_s(doc.Main())
     main = shapes.NewShape()
@@ -61,10 +70,7 @@ def export(path):
     for name, (position, angle) in frames(HOME).items():
         body = shapes.NewShape()
         set_name(body, name)
-        transform = gp_Trsf()
-        transform.SetRotation(gp_Ax1(gp_Pnt(0, 0, 0), gp_Dir(0, 0, 1)), angle)
-        transform.SetTranslationPart(gp_Vec(*position))
-        instance = shapes.AddComponent(main, body, TopLoc_Location(transform))
+        instance = shapes.AddComponent(main, body, placement(position, angle))
         set_name(instance, name)
         for part in PARTS[name]:
             label = shapes.AddShape(shape_for(part), False)
@@ -113,7 +119,7 @@ def reopen(path):
         groups[group] = []
         for name, part, local in children(label):
             shape = shapes.GetShape_s(part).Moved(offset.Multiplied(local))
-            if not BRepCheck_Analyzer(shape).IsValid():
+            if shape.ShapeType() != TopAbs_SOLID or not BRepCheck_Analyzer(shape).IsValid():
                 raise RuntimeError(f"Некорректное тело STEP: {name}")
             if name in found:
                 raise RuntimeError(f"Дублированное имя детали: {name}")
@@ -130,8 +136,22 @@ def center(shape):
     return props.CentreOfMass().Coord()
 
 
+def bounds(shape):
+    bbox = Bnd_Box()
+    BRepBndLib.AddOptimal_s(shape, bbox, False, False)
+    return (*bbox.CornerMin().Coord(), *bbox.CornerMax().Coord())
+
+
 def measure(path):
     shapes, groups = reopen(path)
+    # Проверяем габариты и положение каждой детали, в том числе направляющих и хомута.
+    for group, (position, angle) in frames(HOME).items():
+        location = placement(position, angle)
+        for part in PARTS[group]:
+            expected = shape_for(part).Moved(location)
+            error = max(abs(a - b) for a, b in zip(bounds(shapes[part.name]), bounds(expected)))
+            if error > .001:
+                raise RuntimeError(f"Габариты или положение {part.name} в STEP расходятся с моделью на {error:.4f} мм")
     shoulder = center(shapes["shoulder_hub"])
     elbow = center(shapes["elbow_hub"])
     hand = center(shapes["marker"])
@@ -139,7 +159,7 @@ def measure(path):
     bbox = Bnd_Box()
     BRepBndLib.AddOptimal_s(nib, bbox, False, False)
     tool_tip = (*center(nib)[:2], bbox.CornerMin().Z())
-    # Remove the different hub-center offsets in Z from the two joint measurements.
+    # Центры ступиц смещены от осей по Z. Вычитаем разницу этих смещений.
     hub_offsets = [next(p.center[2] for p in PARTS[body] if p.name == name)
                    for body, name in (("upper_arm", "shoulder_hub"), ("forearm", "elbow_hub"))]
     z_step = elbow[2] - shoulder[2] - (hub_offsets[1] - hub_offsets[0])

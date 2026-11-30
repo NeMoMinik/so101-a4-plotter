@@ -46,7 +46,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--csv", type=Path, help="сохранить заданные позиции и расчётные углы")
     args = parser.parse_args()
-    cfg = json.loads((ROOT / "design/candidate.json").read_text())
+    cfg = json.loads((ROOT / "design/candidate.json").read_text(encoding="utf-8"))
     ox, oy, oz = cfg["paper_origin_mm"]
     rows = []
     for kind, u, v in targets(*cfg["paper_size_mm"]):
@@ -56,6 +56,7 @@ def main():
         ok = angles is not None and all(lo <= q <= hi for q, (lo, hi) in zip(angles, limits))
         rows.append((kind, u, v, x, y, oz, *(angles or ("", "")), ok))
     if args.csv:
+        args.csv.parent.mkdir(parents=True, exist_ok=True)
         with args.csv.open("w", newline="", encoding="utf-8") as out:
             writer = csv.writer(out)
             writer.writerow(("path", "u_mm", "v_mm", "x_mm", "y_mm", "z_mm",

@@ -1,4 +1,4 @@
-"""Compare the paper workspace of the Menagerie SO-101 and the R–R–P plotter."""
+"""Сравнить досягаемость листа у штатного SO-101 и двух вариантов плоттера."""
 import argparse
 import csv
 import hashlib
@@ -30,7 +30,7 @@ def workspace(cfg):
     x, y, _ = cfg["paper_origin_mm"]
     w, h = cfg["paper_size_mm"]
     a, b = cfg["link_mm"]
-    # x > 0 and the Y interval crosses zero for the layouts being compared.
+    # В обеих сравниваемых компоновках весь лист лежит при x > 0 и пересекает ось X.
     r_min = x
     r_max = max(math.hypot(x + w, y), math.hypot(x + w, y + h))
     e_min, e_max = map(math.radians, cfg["elbow_deg"])
@@ -38,7 +38,7 @@ def workspace(cfg):
     def reach(angle):
         return math.sqrt(a*a + b*b + 2*a*b*math.cos(angle))
 
-    # For a > b, the vector (a+b*cos(e), b*sin(e)) never exceeds asin(b/a) in direction.
+    # При a > b угол вектора (a + b cos(e), b sin(e)) не превышает asin(b/a).
     azimuth = [math.atan2(y, x), math.atan2(y + h, x)]
     shoulder_enclosure = [math.degrees(azimuth[0] - math.asin(b/a)), math.degrees(azimuth[1])]
     seen = []
@@ -111,7 +111,7 @@ def stock_reach(model, points):
             err = 1000 * np.linalg.norm(fit.fun[:3])
             inclination = math.degrees(math.asin(min(1.0, np.linalg.norm(fit.fun[3:]) / .24))) * 2
             passes = err <= POSITION_LIMIT_MM and inclination <= INCLINATION_LIMIT_DEG
-            # Rank any geometrically feasible solution above infeasible ones, then prefer no stock collision.
+            # Среди поз в допуске выбираем сначала позу без контактов, затем с меньшей невязкой.
             contact_names = set()
             if passes:
                 data.qpos[:5] = fit.x

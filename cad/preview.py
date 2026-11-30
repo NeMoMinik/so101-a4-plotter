@@ -70,6 +70,7 @@ def render(step, output):
                     color="#1f344a", annotation_clip=False,
                     arrowprops={"arrowstyle": "-", "color": "#596e83", "lw": 1.1},
                     bbox={"facecolor": "#eef2f5", "edgecolor": "none", "pad": 2.0})
+    output.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(output, dpi=150)
     plt.close(fig)
 

@@ -75,7 +75,7 @@ def waypoints(dt):
 
             yield from segment((x, y, oz), kind, "draw", 1.875 * math.tau * radius / SPEED, curve=circle)
         else:
-            # From the original sampled polyline, retain its corners, then time each edge.
+            # Поворот завершается в углу. Промежуточные точки лежат на той же прямой.
             for a, b, c in zip(xy, xy[1:], xy[2:]):
                 if (b[0] - a[0]) * (c[1] - b[1]) != (b[1] - a[1]) * (c[0] - b[0]):
                     yield from move((*b, oz), kind, "draw")
@@ -116,7 +116,7 @@ def figure(path, traces, points):
     from matplotlib.patches import Rectangle
     ox, oy, _ = CONFIG["paper_origin_mm"]
     w, h = CONFIG["paper_size_mm"]
-    # Millimetres in the PDF match the drawing if printed at 100%.
+    # При печати PDF в масштабе 100% один миллиметр на графике равен одному миллиметру на бумаге.
     pad = 22
     fig = plt.figure(figsize=((h + 2 * pad) / 25.4, (w + 2 * pad) / 25.4), facecolor="white")
     ax = fig.add_axes((0, 0, 1, 1), xlim=(-pad, h + pad), ylim=(-pad, w + pad), aspect="equal")
@@ -202,6 +202,7 @@ def run(output, view):
                 grid_results[point] = bool(found)
                 points.append(xyz)
             if touching:
+                # Сводка точности включает штрихи и выдержки на бумаге, в том числе в узлах сетки.
                 measured.append((kind, phase, xy_error, abs(dz), target.tolist()))
                 if not on_paper:
                     stroke_gaps.append((round(data.time, 4), kind, phase))
