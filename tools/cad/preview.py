@@ -77,7 +77,7 @@ def render(step, output):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--step", type=Path, default=ROOT / "cad/assembly.step")
-    parser.add_argument("--output", type=Path, default=ROOT / "results/assembly.png")
+    parser.add_argument("--step", type=Path, default=ROOT / "build/cad/assembly.step")
+    parser.add_argument("--output", type=Path, default=ROOT / "build/cad/assembly.png")
     args = parser.parse_args()
     render(args.step, args.output)

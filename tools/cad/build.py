@@ -25,7 +25,7 @@ from OCP.TopLoc import TopLoc_Location
 from OCP.XCAFDoc import XCAFDoc_ColorGen, XCAFDoc_DocumentTool
 from OCP.gp import gp_Ax1, gp_Pnt, gp_Dir, gp_Trsf, gp_Vec
 
-ROOT = Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from design.model import A, B, HOME, ORIGINS, PARTS, TIP, frames, tip_mm  # noqa: E402
 
@@ -177,8 +177,8 @@ def measure(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--step", type=Path, default=ROOT / "cad/assembly.step")
-    parser.add_argument("--report", type=Path, default=ROOT / "results/cad.json")
+    parser.add_argument("--step", type=Path, default=ROOT / "build/cad/assembly.step")
+    parser.add_argument("--report", type=Path, default=ROOT / "build/cad/cad.json")
     parser.add_argument("--check", action="store_true", help="проверить существующий STEP")
     args = parser.parse_args()
     if not args.check:

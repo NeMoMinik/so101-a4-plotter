@@ -1,50 +1,72 @@
 {
-  "assembly": "SO101_A4_Plotter",
-  "solid_count": 24,
-  "groups": {
-    "base": [
-      "mount_plate",
-      "pedestal",
-      "shoulder_servo"
+  "software": "Autodesk Fusion",
+  "design": "SO-101 A4 Plotter - R3",
+  "step_round_trip": {
+    "solids_reimported": 22,
+    "groups_with_bodies": 4,
+    "tip_home_bottom_z_mm": 14.000000000000002
+  },
+  "link_lengths_mm": [
+    185,
+    170
+  ],
+  "mount_axis_centres_mm": [
+    [
+      0,
+      0,
+      80
     ],
-    "upper_arm": [
-      "shoulder_hub",
-      "upper_beam",
-      "elbow_servo",
-      "elbow_bearing"
+    [
+      185,
+      0,
+      98
+    ]
+  ],
+  "joint_ranges": {
+    "shoulder_deg": [
+      -130,
+      90
     ],
-    "forearm": [
-      "elbow_hub",
-      "lower_beam",
-      "guide_mount",
-      "guide_left",
-      "guide_right",
-      "motor_bridge",
-      "lift_motor",
-      "lead_screw"
+    "elbow_absolute_deg": [
+      25,
+      155
     ],
-    "carriage": [
-      "guide_block",
-      "nut_left",
-      "nut_right",
-      "clamp_back",
-      "clamp_front",
-      "clamp_left",
-      "clamp_right",
-      "marker",
-      "nib"
+    "lift_mm": [
+      0,
+      20
     ]
   },
-  "axis_distances_xy_mm": [
-    185.0,
-    170.0
-  ],
-  "elbow_rise_mm": 18.0,
-  "tip_relative_to_carriage_mm": -99.0,
-  "home_tip_mm": [
-    185.0,
-    170.0,
-    14.0
-  ],
-  "max_difference_mm": 0.0
+  "field_mm": {
+    "x": [
+      90,
+      300
+    ],
+    "y": [
+      -148.5,
+      148.5
+    ],
+    "z": 0
+  },
+  "method": "Drive the three Fusion joints. For 35 grid points including edges plus contour samples, compute the transformed spherical nib tip and Euclidean distance to target. Test volume intersections between robot bodies above 0.001 mm3. This is a discrete CAD check, not a loaded-motion or dynamics test.",
+  "results": {
+    "grid": 35,
+    "unique_paper_points": 135,
+    "home": [
+      185.0,
+      170.0,
+      13.999999999999996
+    ],
+    "max_tip_error_mm": 0.38197309574260513,
+    "overlaps": [],
+    "poses_with_overlaps": 0,
+    "z_limits": [
+      -0.999999999999997,
+      19.000000000000007
+    ],
+    "home_restored": [
+      185.0000000000007,
+      169.99999999999994,
+      14.000000000000004
+    ]
+  }
 }
