@@ -20,16 +20,21 @@ python mujoco/run.py --exercise actuators.json
 
 Первая команда сверяет файлы моделей с генератором. Вторая записывает координаты целей и расчётные углы. Третья по очереди двигает три привода в MuJoCo и записывает их положения. Готовые измерения лежат в [mujoco-actuators.json](../results/mujoco-actuators.json).
 
-После изменения геометрии выполните `python design/generate.py`, чтобы обновить XML для MuJoCo и Gazebo. Отдельно пересоберите STEP.
+После изменения геометрии выполните `python design/generate.py`, чтобы обновить XML для MuJoCo и Gazebo. При изменении осей или длин звеньев обновите также сборку в Fusion.
 
 ## Сборка STEP
 
+Для сдачи используйте [сборку STEP](../cad/assembly.step). Суставы можно двигать в [исходнике Fusion](../cad/assembly.f3d). После повторного импорта STEP в Fusion проверили состав сборки и положение кончика. Проверку движения по контрольным точкам выполнили в исходнике Fusion. [Отчёт проверки](../results/cad.json)
+
+Служебные скрипты строят и измеряют упрощённую модель из геометрии симуляторов. Они записывают STEP, обмер и картинку в `build/cad/`.
+
 ```sh
-python -m pip install -r cad/requirements.txt
-python cad/build.py --check --report cad-check.json
+python -m pip install -r tools/cad/requirements.txt
+python tools/cad/build.py
+python tools/cad/preview.py
 ```
 
-Проверка открывает [готовый STEP](../cad/assembly.step) в Open CASCADE и измеряет его геометрию. Ожидаемые расстояния между осями — **185 и 170 мм**, перепад высоты между плечом и локтем — **18 мм**. Для нового экспорта выполните `python cad/build.py`, затем `python cad/preview.py`, чтобы обновить вид сборки.
+Команда `python tools/cad/build.py --check` измеряет уже созданную упрощённую сборку.
 
 ## Сравнение со штатным SO-101
 

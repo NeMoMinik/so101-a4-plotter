@@ -1,21 +1,88 @@
 # Плоттер SO-101 для листа А4
 
-Два горизонтальных звена перемещают маркер по листу, а каретка поднимает его между штрихами. Длины звеньев — 185 и 170 мм. В MuJoCo плоттер касается всех 35 точек сетки, обводит лист и рисует квадрат и окружность. На проверенной траектории максимальное отклонение кончика в плоскости листа составило 0,396 мм.
+<p align="center">
+  <img src="results/assembly.png" alt="Сборка плоттера SO-101" width="800">
+</p>
 
-[Посмотреть рисунок](results/mujoco/drawing.png) · [Открыть сборку STEP](cad/assembly.step) · [Прочитать расчёт](docs/REPORT.md)
+Маркерный плоттер на базе SO-101 с рабочим полем 210 × 297 мм
 
-## Запустить рисунок в MuJoCo
+[![STEP](https://img.shields.io/badge/STEP-315B78?style=flat-square)](cad/assembly.step) [![Рисунок](https://img.shields.io/badge/%D0%A0%D0%B8%D1%81%D1%83%D0%BD%D0%BE%D0%BA-2E695D?style=flat-square)](results/mujoco/drawing.png) [![Расчёт](https://img.shields.io/badge/%D0%A0%D0%B0%D1%81%D1%87%D1%91%D1%82-595570?style=flat-square)](docs/REPORT.md)
 
-Команды выполняются из корня проекта. Для Linux с Python 3.12:
+## Содержание
 
-```sh
-python3 -m venv .venv
+- [Конструкция](#конструкция)
+- [Быстрый старт](#-быстрый-старт)
+- [Локальный запуск](#локальный-запуск)
+- [Структура проекта](#структура-проекта)
+- [Тесты](#-тесты)
+
+## Конструкция
+
+Два поворотных звена перемещают маркер в плоскости листа. Вертикальная каретка опускает маркер для рисования и поднимает между штрихами.
+
+```text
+Основание → Плечо → Предплечье → Каретка с маркером
+             ↻ 185 мм  ↻ 170 мм    ↕ 20 мм
+```
+
+| Параметр | Значение |
+| --- | --- |
+| Рабочее поле | 210 × 297 мм |
+| Пределы плеча | −130°…+90° |
+| Пределы локтя | +25°…+155° относительно плеча |
+| Ход каретки | 0…20 мм |
+
+[Параметры модели](design/candidate.json) · [Геометрия симуляторов](design/model.py) · [Исходник Fusion](cad/assembly.f3d)
+
+## 🚀 Быстрый старт
+
+Среда с MuJoCo и Gazebo запускается через Docker Compose. Для первой сборки нужен интернет.
+
+```bash
+docker compose build
+docker compose up -d
+```
+
+[Рабочий стол](http://localhost:6080/vnc.html) доступен через noVNC. Подключение через **Connect**, пароль — `student`. Порт настраивается через `SO101_PORT` в `.env`.
+
+Оба симулятора запускаются из терминала рабочего стола.
+
+**MuJoCo**
+
+```bash
+/opt/lerobot-venv/bin/python /project/verification/check.py --view --output /tmp/so101-mujoco
+```
+
+**Gazebo**
+
+```bash
+source /opt/ros/jazzy/setup.bash
+LIBGL_ALWAYS_SOFTWARE=1 ros2 launch /project/gazebo/plotter.launch.py
+```
+
+Копирование результатов MuJoCo и остановка контейнера (на хосте)
+
+```bash
+docker compose cp so101:/tmp/so101-mujoco ./so101-mujoco-output
+docker compose down
+```
+
+## Локальный запуск
+
+Рабочая директория — корень репозитория
+
+### MuJoCo
+
+**Linux, Python 3.12**
+
+```bash
+python3.12 -m venv .venv
 . .venv/bin/activate
 python -m pip install -r requirements.txt
 python verification/check.py --view --output build/drawing
 ```
 
-В Windows PowerShell можно запустить тот же пример:
+**Windows PowerShell**
 
 ```powershell
 py -3.12 -m venv .venv
@@ -23,48 +90,53 @@ py -3.12 -m venv .venv
 .\.venv\Scripts\python.exe verification/check.py --view --output build/drawing
 ```
 
-Маркер сначала обходит сетку 5 × 7, затем рисует контур А4, квадрат со стороной 40 мм и окружность радиусом 35 мм. Прогон занимает около трёх минут модельного времени. Для проверки без окна уберите `--view`.
+Флаг `--view` включает графическое окно. Результаты сохраняются в `build/drawing/`. [PDF для печати на А3 в масштабе 100%](results/mujoco/drawing.pdf)
 
-В `build/drawing/summary.json` смотрите `passed`, число достигнутых точек, ошибки и контакты. В `trace.csv` записаны заданные и фактические координаты на каждом шаге. В той же папке появятся PNG и PDF. Чтобы распечатать след в натуральную величину, выберите лист A3 и масштаб 100%. [Результаты из репозитория](results/mujoco/)
+### Gazebo
 
-## Показать движения в Gazebo
+Ubuntu 24.04, ROS 2 Jazzy, Gazebo Harmonic и системный Python
 
-Нужны Ubuntu 24.04, ROS 2 Jazzy и Gazebo Harmonic с мостом ROS. Для сохранения кадров демонстрация использует Pillow. В новом терминале с системным Python выполните:
-
-```sh
+```bash
 sudo apt install ros-jazzy-ros-gz python3-pil
 source /opt/ros/jazzy/setup.bash
-ros2 launch "$PWD/gazebo/plotter.launch.py" output:=/tmp/so101-gazebo.json
+ros2 launch "$PWD/gazebo/plotter.launch.py"
 ```
 
-В окне по очереди двигаются плечо, локоть и каретка. В последней позе маркер опускается в центр листа. Чтобы сохранить три кадра, добавьте к команде `snapshots:=/tmp/so101-frames`. Для проверки без окна используйте `headless:=true`. Сверить координаты можно с [записью шести поз](results/gazebo/gazebo.json).
+| Аргумент | Назначение |
+| --- | --- |
+| `headless:=true` | Запуск без графического окна |
+| `snapshots:=/tmp/so101-frames` | Сохранение трёх кадров в графическом режиме |
+| `output:=/tmp/so101-gazebo.json` | Путь к JSON с измерениями (значение по умолчанию) |
 
-## Запустить оба симулятора через Docker
+## Структура проекта
 
-Для первой сборки нужен интернет. Размер проверенного образа для `linux/amd64` по данным Docker — 8,69 ГБ. Из корня проекта выполните:
-
-```sh
-docker compose build
-docker compose up -d
+```text
+so101-a4-plotter/
+├── cad/            # Финальный STEP и редактируемая сборка Fusion
+├── design/         # Размеры, кинематика и генерация моделей
+├── mujoco/         # Модель робота, сцена и проверка приводов
+├── gazebo/         # URDF, сцена и демонстрация движения
+├── verification/   # Расчёт покрытия и проверка рисунка
+├── results/        # Измерения, рисунок и снимки
+├── tools/cad/      # Служебные скрипты для упрощённой сборки
+├── docs/           # Расчёт и технические заметки
+├── docker/         # Образ с обоими симуляторами
+└── compose.yaml    # Запуск рабочего стола
 ```
 
-Откройте [рабочий стол](http://localhost:6080/vnc.html), нажмите **Connect** и введите пароль `student`. Если порт 6080 занят, укажите `SO101_PORT=6081` в файле `.env` перед запуском. Рабочий стол тогда откроется на порту 6081.
+[Технические заметки](docs/SOL.md)
 
-В терминале рабочего стола можно запустить рисунок и после его завершения открыть Gazebo:
+## 🧪 Тесты
 
-```sh
-/opt/lerobot-venv/bin/python /project/verification/check.py --view --output /tmp/so101-mujoco
-source /opt/ros/jazzy/setup.bash
-LIBGL_ALWAYS_SOFTWARE=1 ros2 launch /project/gazebo/plotter.launch.py
+Сверка моделей и проверка достижимости точек на листе
+
+```bash
+python3 design/generate.py --check
+python3 verification/layout.py
 ```
 
-Репозиторий смонтирован в `/project` только для чтения. Чтобы забрать новый рисунок на компьютер, до остановки контейнера выполните на хосте `docker compose cp so101:/tmp/so101-mujoco ./so101-mujoco-output`. Завершите работу командой `docker compose down`.
-
-## Файлы проекта
-
-| Что нужно | Где открыть |
-|---|---|
-| Размеры звеньев, пределы суставов, положение листа | [Параметры](design/candidate.json) и [геометрия деталей](design/model.py) |
-| Проверка расчёта, сборки и приводов отдельными командами | [Технические заметки](docs/SOL.md) |
-| Обмер STEP и вид сборки | [Размеры](results/cad.json) и [вид с подписями](results/assembly.png) |
-| Подготовка к сдаче | [Пункты ТЗ](docs/PLAN.md), [план выступления](docs/DEFENSE.md) и [состав команды](docs/TEAM.md) |
+| Проверка | Результат | Файлы |
+| --- | --- | --- |
+| MuJoCo | 35/35 точек, контур А4, квадрат и окружность. Ошибка XY до 0,396 мм. Запрещённых контактов и выходов за пределы суставов нет | [Сводка](results/mujoco/summary.json) · [Рисунок](results/mujoco/drawing.png) |
+| Gazebo | Положение маркера совпадает с расчётом в шести контрольных позах | [Координаты](results/gazebo/gazebo.json) · [Кадры](results/gazebo/) |
+| Fusion | STEP открывается с 22 телами в четырёх группах. В 135 позах на листе пересечений объёмом свыше 0,001 мм³ нет | [STEP](cad/assembly.step) · [Отчёт](results/cad.json) |
